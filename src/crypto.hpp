@@ -135,7 +135,7 @@ inline bool verify_password(const std::string& pwd, const std::string& stored) {
 // Префикс TK — удобно искать в логах, отличать от других строк.
 // ---------------------------------------------------------------------------
 inline std::string make_token() {
-    static std::mt19937_64 rng(std::random_device{}());
+    static thread_local std::mt19937_64 rng(std::random_device{}());
     std::stringstream s;
     s << "TK" << std::hex << rng() << rng();
     return s.str();

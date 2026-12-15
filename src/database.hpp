@@ -28,9 +28,8 @@ inline std::mutex db_lock;
 // ---------------------------------------------------------------------------
 // Выполнить запрос без результата.
 // ---------------------------------------------------------------------------
-inline bool db_run(const std::string& sql,
+inline bool db_run_unlocked(const std::string& sql,
                    const std::vector<std::string>& args = {}) {
-    std::lock_guard<std::mutex> g(db_lock);
     sqlite3_stmt* s = nullptr;
 
     if (sqlite3_prepare_v2(db, sql.c_str(), -1, &s, nullptr) != SQLITE_OK) {
@@ -48,12 +47,18 @@ inline bool db_run(const std::string& sql,
     return ok;
 }
 
+// Caller must own db_lock when using an _unlocked helper.
+inline bool db_run(const std::string& sql,
+                   const std::vector<std::string>& args = {}) {
+    std::lock_guard<std::mutex> g(db_lock);
+    return db_run_unlocked(sql, args);
+}
+
 // ---------------------------------------------------------------------------
 // Все строки результата.
 // ---------------------------------------------------------------------------
-inline std::vector<std::vector<std::string>> db_all(
+inline std::vector<std::vector<std::string>> db_all_unlocked(
         const std::string& sql, const std::vector<std::string>& args = {}) {
-    std::lock_guard<std::mutex> g(db_lock);
     std::vector<std::vector<std::string>> out;
     sqlite3_stmt* s = nullptr;
 
@@ -80,6 +85,42 @@ inline std::vector<std::vector<std::string>> db_all(
     return out;
 }
 
+inline std::vector<std::vector<std::string>> db_all(
+        const std::string& sql, const std::vector<std::string>& args = {}) {
+    std::lock_guard<std::mutex> g(db_lock);
+    return db_all_unlocked(sql, args);
+}
+
+enum class DbResult { ok, not_found, error };
+
+inline DbResult db_change_password(const std::string& username,
+                                   const std::string& password_hash) {
+    std::lock_guard<std::mutex> g(db_lock);
+    if (!db_run_unlocked("BEGIN IMMEDIATE;")) return DbResult::error;
+    auto user = db_all_unlocked("SELECT id FROM users WHERE username=?;", {username});
+    if (user.empty()) { db_run_unlocked("ROLLBACK;"); return DbResult::not_found; }
+    const auto id = user[0][0];
+    if (db_run_unlocked("UPDATE users SET password=? WHERE id=?;", {password_hash,id}) &&
+        db_run_unlocked("DELETE FROM sessions WHERE user_id=?;", {id}) &&
+        db_run_unlocked("COMMIT;")) return DbResult::ok;
+    db_run_unlocked("ROLLBACK;");
+    return DbResult::error;
+}
+
+inline DbResult db_delete_user(const std::string& username) {
+    std::lock_guard<std::mutex> g(db_lock);
+    if (!db_run_unlocked("BEGIN IMMEDIATE;")) return DbResult::error;
+    auto user = db_all_unlocked("SELECT id FROM users WHERE username=?;", {username});
+    if (user.empty()) { db_run_unlocked("ROLLBACK;"); return DbResult::not_found; }
+    const auto id = user[0][0];
+    if (db_run_unlocked("DELETE FROM works WHERE user_id=?;", {id}) &&
+        db_run_unlocked("DELETE FROM sessions WHERE user_id=?;", {id}) &&
+        db_run_unlocked("DELETE FROM users WHERE id=?;", {id}) &&
+        db_run_unlocked("COMMIT;")) return DbResult::ok;
+    db_run_unlocked("ROLLBACK;");
+    return DbResult::error;
+}
+
 // ---------------------------------------------------------------------------
 // Первая строка результата или пустой вектор.
 // ---------------------------------------------------------------------------
@@ -92,8 +133,10 @@ inline std::vector<std::string> db_row(const std::string& sql,
 // ---------------------------------------------------------------------------
 // Запись в системный лог.
 // ---------------------------------------------------------------------------
+inline std::string now_iso();
+
 inline void write_log(const std::string& status, const std::string& msg) {
-    db_run("INSERT INTO logs (status,message) VALUES (?,?);", {status, msg});
+    db_run("INSERT INTO logs (datetime,status,message) VALUES (?,?,?);", {now_iso(), status, msg});
 }
 
 // ---------------------------------------------------------------------------
