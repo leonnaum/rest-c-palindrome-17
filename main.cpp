@@ -15,12 +15,18 @@
 #include <iostream>
 #include <exception>
 
-int main() {
+int main(int argc, char* argv[]) {
+    bool lan = argc == 2 && std::string(argv[1]) == "--lan";
+    if (argc != 1 && !lan) {
+        std::cerr << "Usage: rest_server.exe [--lan]\n";
+        return 2;
+    }
+    const char* host = lan ? "0.0.0.0" : "127.0.0.1";
     // ---- 1. Инициализация ----
     if (!load_sqlite_dll()) { std::cerr << "[FATAL] SQLite loader failed\n"; return 1; }
     if (!init_database())   { std::cerr << "[FATAL] Database init failed\n"; return 1; }
 
-    sqlite3_exec(db, "DELETE FROM sessions;", nullptr, nullptr, nullptr);
+
 
     // ---- 2. Создаём сервер ----
     httplib::Server svr;
@@ -83,18 +89,22 @@ int main() {
     Example::init_routes(svr);      
     Individual::init_routes(svr);    
 
-    // ---- 10. Старт ----
-    std::cout << "=============================================" << std::endl;
-    std::cout << "  Server running on http://127.0.0.1:18017"    << std::endl;
-    std::cout << "  Healthcheck: http://127.0.0.1:18017/health"  << std::endl;
-    std::cout << "=============================================" << std::endl;
-
-    if (!svr.listen("127.0.0.1", 18017)) {
-        std::cerr << "Cannot listen on 127.0.0.1:18017\n";
+    // ---- 10. Веб-интерфейс и запуск ----
+    if (!svr.set_mount_point("/", "frontend"))
+        std::cerr << "Frontend directory not found; API remains available\n";
+    if (!svr.bind_to_port(host, 18017)) {
+        std::cerr << "Cannot bind to " << host << ":18017\n";
         sqlite3_close(db);
         return 1;
     }
-
+    sqlite3_exec(db, "DELETE FROM sessions;", nullptr, nullptr, nullptr);
+    std::cout << "=============================================\n"
+              << "  Server listening on " << host << ":18017\n"
+              << "  Demo: http://127.0.0.1:18017/palindrome.html\n"
+              << "  Health: http://127.0.0.1:18017/health\n";
+    if (lan) std::cout << "  LAN mode: use this PC's IPv4 address on the phone\n";
+    std::cout << "=============================================" << std::endl;
+    bool ok = svr.listen_after_bind();
     sqlite3_close(db);
-    return 0;
+    return ok ? 0 : 1;
 }
