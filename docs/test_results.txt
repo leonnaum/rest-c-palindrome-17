@@ -23,3 +23,35 @@ PASS 22 Quotes
 PASS 23 Emoji
 PASS 24 Trailing data
 24/24 passed
+PASS 1 strict JSON rejects malformed case 1
+PASS 2 strict JSON rejects malformed case 2
+PASS 3 strict JSON rejects malformed case 3
+PASS 4 strict JSON rejects malformed case 4
+PASS 5 strict JSON rejects malformed case 5
+PASS 6 strict JSON rejects malformed case 6
+PASS 7 strict JSON rejects malformed case 7
+PASS 8 strict JSON rejects malformed case 8
+PASS 9 strict JSON rejects malformed case 9
+PASS 10 strict JSON rejects malformed case 10
+PASS 11 JSON roundtrip all 32 control characters
+PASS 12 JSON roundtrip Unicode quotes and slash
+PASS 13 missing password target is not success
+PASS 14 password transaction reports failed revocation
+PASS 15 failed revocation rolls password back
+PASS 16 failed revocation keeps both sessions
+PASS 17 password and revocation commit together
+PASS 18 new password value saved
+PASS 19 all old sessions removed
+PASS 20 deletion failure is reported
+PASS 21 failed deletion restores user
+PASS 22 failed deletion restores works
+PASS 23 failed deletion restores sessions
+PASS 24 related deletion commits
+PASS 25 deleted user has no works or sessions
+PASS 26 missing delete target is reported
+PASS 27 new logs have timestamp
+PASS 28 database integrity
+28/28 passed
+
+CTest: 2/2 passed
+DB step failed in forced rollback cases is expected.
