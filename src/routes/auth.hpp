@@ -28,14 +28,21 @@ namespace Auth {
     using Request  = httplib::Request;
     using Response = httplib::Response;
 
-    // Достать строковое поле из плоского JSON.
-    inline string jget(const string& body, const string& key) {
-        auto p = body.find("\"" + key + "\"");
-        if (p == string::npos) return "";
-        p = body.find(':', p); if (p == string::npos) return "";
-        p = body.find('"', p); if (p == string::npos) return "";
-        auto e = body.find('"', p + 1);
-        return e == string::npos ? "" : body.substr(p + 1, e - p - 1);
+    // Parse the complete JSON object once; malformed data is a client error.
+    inline bool read_fields(const Request& req, Response& res,
+                            std::map<std::string,std::string>& fields) {
+        try {
+            fields = JsonInput::JsonReader(req.body).object();
+            for (const auto& pair : fields)
+                if (pair.first.find('\0') != std::string::npos ||
+                    pair.second.find('\0') != std::string::npos)
+                    throw std::runtime_error("NUL is not allowed in account fields");
+            return true;
+        } catch (const std::exception& error) {
+            JObj out; out.str("error", error.what());
+            res.status = 400; res.set_content(out.str(), "application/json");
+            return false;
+        }
     }
 
     // Проверка токена. Возвращает id или 0. Заполняет role и name.
@@ -65,8 +72,10 @@ namespace Auth {
 
         // ─── 1. Регистрация ─────────────────────────────────────────────────
         svr.Post("/api/v1.1/auth/register", [](const Request& req, Response& res) {
-            string u = jget(req.body, "username");
-            string p = jget(req.body, "password");
+            std::map<std::string,std::string> fields;
+            if (!read_fields(req, res, fields)) return;
+            string u = JsonInput::get(fields, "username");
+            string p = JsonInput::get(fields, "password");
 
             JObj o;
             if (u.empty() || p.size() < 4) {
@@ -85,8 +94,10 @@ namespace Auth {
 
         // ─── 2. Логин ───────────────────────────────────────────────────────
         svr.Post("/api/v1.1/auth/login", [](const Request& req, Response& res) {
-            string u = jget(req.body, "username");
-            string p = jget(req.body, "password");
+            std::map<std::string,std::string> fields;
+            if (!read_fields(req, res, fields)) return;
+            string u = JsonInput::get(fields, "username");
+            string p = JsonInput::get(fields, "password");
 
             auto r = db_row("SELECT id,role,password FROM users WHERE username=?;", {u});
 
@@ -171,32 +182,39 @@ namespace Auth {
             string role, name;
             if (!auth(req, role, name)) { res.status = 401; return; }
 
-            string target = jget(req.body, "username");
+            std::map<std::string,std::string> fields;
+            if (!read_fields(req, res, fields)) return;
+            string target = JsonInput::get(fields, "username");
             if (target.empty()) target = name;
-            string np = jget(req.body, "new_password");
+            string np = JsonInput::get(fields, "new_password");
 
             JObj o;
             if (target != name && !admin(role)) {
                 res.status = 403; o.str("error", "Forbidden");
             } else if (np.size() < 4) {
                 res.status = 400; o.str("error", "Password too short");
-            } else if (db_run("UPDATE users SET password=? WHERE username=?;",
-                              {hash_password(np), target})) {
-                write_log("SUCCESS", "Password changed: " + target);
-                o.str("status", "Password updated");
             } else {
-                res.status = 500; o.str("error", "DB error");
+                auto result = db_change_password(target, hash_password(np));
+                if (result == DbResult::ok) {
+                    write_log("SUCCESS", "Password changed: " + target);
+                    o.str("status", "Password updated");
+                } else if (result == DbResult::not_found) {
+                    res.status = 404; o.str("error", "User not found");
+                } else {
+                    res.status = 500; o.str("error", "DB error");
+                }
             }
             res.set_content(o.str(), "application/json");
         });
 
         // ─── 7. Удаление пользователя (admin/owner) ─────────────────────────
-                // ─── 7. Удаление пользователя (admin/owner) ─────────────────────────
         svr.Delete("/api/v1.1/auth/users", [](const Request& req, Response& res) {
             string role, name;
             if (!auth(req, role, name) || !admin(role)) { res.status = 403; return; }
 
-            string target = jget(req.body, "username");
+            std::map<std::string,std::string> fields;
+            if (!read_fields(req, res, fields)) return;
+            string target = JsonInput::get(fields, "username");
 
             JObj o;
             // Защита от удаления владельца и пустого имени.
@@ -204,18 +222,16 @@ namespace Auth {
                 res.status = 400;
                 o.str("error", "Invalid target");
             }
-            // Проверяем, что пользователь существует, ДО удаления.
-            else if (db_row("SELECT id FROM users WHERE username=?;", {target}).empty()) {
-                res.status = 404;
-                o.str("error", "User not found");
-            }
-            else if (db_run("DELETE FROM users WHERE username=?;", {target})) {
-                write_log("SUCCESS", "User deleted: " + target);
-                o.str("status", "User deleted");
-            }
             else {
-                res.status = 500;
-                o.str("error", "DB error");
+                auto result = db_delete_user(target);
+                if (result == DbResult::ok) {
+                    write_log("SUCCESS", "User deleted: " + target);
+                    o.str("status", "User deleted");
+                } else if (result == DbResult::not_found) {
+                    res.status = 404; o.str("error", "User not found");
+                } else {
+                    res.status = 500; o.str("error", "DB error");
+                }
             }
             res.set_content(o.str(), "application/json");
         });

@@ -46,8 +46,13 @@ namespace Public {
         svr.Get("/api/v1.1/history", [](const Request& req, Response& res) {
             int limit = MAX_HISTORY_LIMIT;
             if (req.has_param("limit")) {
-                try { limit = min(stoi(req.get_param_value("limit")), limit); }
-                catch (...) {}
+                try {
+                    const auto value = req.get_param_value("limit");
+                    std::size_t parsed = 0;
+                    int requested = std::stoi(value, &parsed);
+                    if (parsed == value.size() && requested >= 0)
+                        limit = std::min(requested, MAX_HISTORY_LIMIT);
+                } catch (...) {}
             }
 
             JArr arr;
