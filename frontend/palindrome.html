@@ -1,0 +1,30 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Вариант 17 — анализ текста</title>
+<style>body{font:18px/1.5 Segoe UI,sans-serif;max-width:980px;margin:40px auto;color:#18353c;background:#f4f7f8}h1{font-size:30px}main{padding:30px;background:white;border-radius:12px}textarea,select,button{font:inherit;padding:12px;box-sizing:border-box}textarea{width:100%;height:100px}button{background:#17665e;color:white;border:0;border-radius:6px;margin:8px 8px 8px 0;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#eef4f3}label{display:block;margin-top:12px}small{color:#536772}</style>
+<main><h1>Проверка текста на палиндромность</h1><p>Мурашов Никита Максимович · УИБО-01-25 · Вариант 17</p>
+<button id="login">Войти в учебный сервер</button><button id="health">Проверить сервер</button><span id="session"></span>
+<label for="text">Исходный текст, до 1000 символов</label><textarea id="text">А роза упала на лапу Азора</textarea>
+<label for="language">Язык анализа</label><select id="language"><option>русский</option><option>английский</option><option>авто</option></select>
+<p><button id="calculate">Проверить текст</button><button id="english">Пример Hello World</button><button id="bad">Проверка ошибки</button><button id="history">История</button></p>
+<div id="status">Введите текст и войдите в сервер.</div><pre id="result">Результат появится здесь.</pre>
+<small>Пробелы и пунктуация удаляются. Цифры сохраняются. Ё и Е различаются. Авто допускает оба алфавита.</small></main>
+<script>
+let token='';
+const field=id=>document.getElementById(id);
+async function request(path,method='GET',body){
+ const headers={'Content-Type':'application/json'};
+ if(token)headers.Authorization='Bearer '+token;
+ try {
+  const response=await fetch('http://127.0.0.1:18017'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+  const data=await response.json();
+  field('status').textContent=method+' '+path+' — HTTP '+response.status;
+  field('result').textContent=JSON.stringify(data,null,2);
+  return data;
+ }catch(error){field('status').textContent='Ошибка соединения';field('result').textContent=String(error);}
+}
+field('login').onclick=async()=>{const r=await request('/api/v1.1/auth/login','POST',{username:'user1',password:'user1'});if(r&&r.token){token=r.token;field('session').textContent='Учебная сессия user1 активна';field('result').textContent='Вход выполнен. Можно проверить текст.';}};
+field('health').onclick=()=>request('/health');
+field('calculate').onclick=()=>request('/api/v1.1/works/calc-individual','POST',{text:field('text').value,language:field('language').value});
+field('english').onclick=()=>{field('text').value='Hello World';field('language').value='английский';field('calculate').click();};
+field('bad').onclick=()=>{field('text').value='а'.repeat(1001);field('language').value='русский';field('calculate').click();};
+field('history').onclick=()=>request('/api/v1.1/works/history-individual?limit=2');
+</script></html>

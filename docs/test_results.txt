@@ -1,0 +1,25 @@
+PASS 1 Russian example
+PASS 2 English example
+PASS 3 Mixed case
+PASS 4 Punctuation
+PASS 5 Yo letter
+PASS 6 Single
+PASS 7 Empty
+PASS 8 Separators
+PASS 9 Unknown mode
+PASS 10 Wrong alphabet
+PASS 11 Auto mixed
+PASS 12 Digits
+PASS 13 999 characters
+PASS 14 1000 characters
+PASS 15 1001 characters
+PASS 16 1000 Russian letters
+PASS 17 Missing field
+PASS 18 Wrong type
+PASS 19 Unicode escape
+PASS 20 Broken UTF8
+PASS 21 Duplicate key
+PASS 22 Quotes
+PASS 23 Emoji
+PASS 24 Trailing data
+24/24 passed
