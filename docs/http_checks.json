@@ -1,0 +1,1182 @@
+{
+  "base_url": "http://127.0.0.1:18017",
+  "total": 63,
+  "passed": 63,
+  "failed": 0,
+  "admin_tests": {
+    "status": "success",
+    "total_tests": 21,
+    "passed": 21,
+    "failed": 0,
+    "test_cases": [
+      {
+        "tc_id": 1,
+        "name": "DB handle active",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 2,
+        "name": "Users table accessible",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 3,
+        "name": "Logs table accessible",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 4,
+        "name": "Log write works",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 5,
+        "name": "Hash not empty",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 6,
+        "name": "Verify accepts valid",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 7,
+        "name": "Verify rejects invalid",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 8,
+        "name": "Hash uses unique salt",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 9,
+        "name": "Token unique",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 10,
+        "name": "Token prefix TK",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 11,
+        "name": "Math: count",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 12,
+        "name": "Math: mean",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 13,
+        "name": "Math: median",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 14,
+        "name": "Math: mode",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 15,
+        "name": "Math: variance defined",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 16,
+        "name": "Math: stddev",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 17,
+        "name": "Auth: role admin/owner",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 18,
+        "name": "Auth: user non-empty",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 19,
+        "name": "Config: TTL > 0",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 20,
+        "name": "Config: MAX_HISTORY > 0",
+        "status": "PASSED"
+      },
+      {
+        "tc_id": 21,
+        "name": "Variant 17: Russian palindrome",
+        "status": "PASSED"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "Health",
+      "method": "GET",
+      "path": "/health",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "name": "Custom browser client",
+      "method": "GET",
+      "path": "/palindrome.html",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": "<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><title>Вариант 17 — анализ текста</title>\r\n<style>body{font:18px/1."
+    },
+    {
+      "name": "General browser client",
+      "method": "GET",
+      "path": "/",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 156,
+      "response": "<!DOCTYPE html>\r\n<html lang=\"ru\">\r\n<head>\r\n<meta charset=\"UTF-8\">\r\n<title>Коллекция запросов</title>\r\n<style>\r\n  * { box"
+    },
+    {
+      "name": "CORS preflight",
+      "method": "OPTIONS",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 204,
+      "status": 204,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": ""
+    },
+    {
+      "name": "Unknown route",
+      "method": "GET",
+      "path": "/route-not-present",
+      "expected_status": 404,
+      "status": 404,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "status": 404,
+        "error": "Request failed",
+        "path": "/route-not-present"
+      }
+    },
+    {
+      "name": "Calculation requires login",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "status": 401,
+        "error": "Request failed",
+        "path": "/api/v1.1/works/calc-individual"
+      }
+    },
+    {
+      "name": "Anonymous profile",
+      "method": "GET",
+      "path": "/api/v1.1/auth/profile",
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "status": 401,
+        "error": "Request failed",
+        "path": "/api/v1.1/auth/profile"
+      }
+    },
+    {
+      "name": "Anonymous admin tests",
+      "method": "GET",
+      "path": "/api/v1.1/admin/run-tests",
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "status": 401,
+        "error": "Request failed",
+        "path": "/api/v1.1/admin/run-tests"
+      }
+    },
+    {
+      "name": "Invalid login",
+      "method": "POST",
+      "path": "/api/v1.1/auth/login",
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "Invalid credentials"
+      }
+    },
+    {
+      "name": "Invalid registration",
+      "method": "POST",
+      "path": "/api/v1.1/auth/register",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "error": "Invalid input"
+      }
+    },
+    {
+      "name": "Registration",
+      "method": "POST",
+      "path": "/api/v1.1/auth/register",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "message": "User registered"
+      }
+    },
+    {
+      "name": "Duplicate registration",
+      "method": "POST",
+      "path": "/api/v1.1/auth/register",
+      "expected_status": 409,
+      "status": 409,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "error": "Username already exists"
+      }
+    },
+    {
+      "name": "New user login",
+      "method": "POST",
+      "path": "/api/v1.1/auth/login",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 31,
+      "response": {
+        "token": "[hidden]",
+        "role": "user"
+      }
+    },
+    {
+      "name": "New user profile",
+      "method": "GET",
+      "path": "/api/v1.1/auth/profile",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "username": "verify_95b2535c",
+        "role": "user",
+        "ttl_seconds_left": 300
+      }
+    },
+    {
+      "name": "Session refresh",
+      "method": "POST",
+      "path": "/api/v1.1/auth/refresh",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 31,
+      "response": {
+        "message": "Token refreshed"
+      }
+    },
+    {
+      "name": "Profile after refresh",
+      "method": "GET",
+      "path": "/api/v1.1/auth/profile",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "username": "verify_95b2535c",
+        "role": "user",
+        "ttl_seconds_left": 300
+      }
+    },
+    {
+      "name": "Russian palindrome",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "palindrome": true,
+        "length": 21,
+        "processed_text": "арозаупаланалапуазора"
+      }
+    },
+    {
+      "name": "English counterexample",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 32,
+      "response": {
+        "palindrome": false,
+        "length": 10,
+        "processed_text": "helloworld"
+      }
+    },
+    {
+      "name": "Saved calculation history",
+      "method": "GET",
+      "path": "/api/v1.1/works/history-individual?limit=2",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": [
+        {
+          "id": 2,
+          "datetime": "2026-12-15 11:58:55",
+          "input": {
+            "text": "Hello World",
+            "language": "английский"
+          },
+          "result": {
+            "palindrome": false,
+            "length": 10,
+            "processed_text": "helloworld"
+          }
+        },
+        {
+          "id": 1,
+          "datetime": "2026-12-15 11:58:55",
+          "input": {
+            "text": "А роза упала на лапу Азора",
+            "language": "русский"
+          },
+          "result": {
+            "palindrome": true,
+            "length": 21,
+            "processed_text": "арозаупаланалапуазора"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Standard user login",
+      "method": "POST",
+      "path": "/api/v1.1/auth/login",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "token": "[hidden]",
+        "role": "user"
+      }
+    },
+    {
+      "name": "History isolation",
+      "method": "GET",
+      "path": "/api/v1.1/works/history-individual?limit=2",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": []
+    },
+    {
+      "name": "Automatic mixed alphabet",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "palindrome": true,
+        "length": 3,
+        "processed_text": "аbа"
+      }
+    },
+    {
+      "name": "Yo and lower case",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "palindrome": true,
+        "length": 4,
+        "processed_text": "ёжжё"
+      }
+    },
+    {
+      "name": "Punctuation cleanup",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 31,
+      "response": {
+        "palindrome": true,
+        "length": 5,
+        "processed_text": "топот"
+      }
+    },
+    {
+      "name": "Digits retained",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "palindrome": true,
+        "length": 3,
+        "processed_text": "121"
+      }
+    },
+    {
+      "name": "999 source characters",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 31,
+      "response": {
+        "palindrome": true,
+        "length": 999,
+        "processed_text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "1000 Russian characters",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "palindrome": true,
+        "length": 1000,
+        "processed_text": "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя"
+      }
+    },
+    {
+      "name": "Over limit 1001",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "error": "Text length must be 1..1000 characters"
+      }
+    },
+    {
+      "name": "Empty text",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "error": "Text length must be 1..1000 characters"
+      }
+    },
+    {
+      "name": "Only separators",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "Text has no letters or digits"
+      }
+    },
+    {
+      "name": "Wrong alphabet",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "Character does not match language"
+      }
+    },
+    {
+      "name": "Unknown language",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 31,
+      "response": {
+        "error": "Unknown language"
+      }
+    },
+    {
+      "name": "Missing language",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "Expected string fields text and language"
+      }
+    },
+    {
+      "name": "Wrong JSON type",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "Invalid JSON"
+      }
+    },
+    {
+      "name": "Unknown JSON field",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "error": "Expected string fields text and language"
+      }
+    },
+    {
+      "name": "Malformed JSON",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "Invalid JSON"
+      }
+    },
+    {
+      "name": "Duplicate JSON key",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "error": "Duplicate field"
+      }
+    },
+    {
+      "name": "Invalid UTF-8",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "error": "Invalid UTF-8"
+      }
+    },
+    {
+      "name": "Escaped Unicode",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc-individual",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "palindrome": true,
+        "length": 5,
+        "processed_text": "топот"
+      }
+    },
+    {
+      "name": "Example statistics module",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 31,
+      "response": {
+        "count": 5,
+        "mean": 3,
+        "median": 3,
+        "mode": null,
+        "variance": 2.5,
+        "std_deviation": 1.58114
+      }
+    },
+    {
+      "name": "Statistics invalid input",
+      "method": "POST",
+      "path": "/api/v1.1/works/calc",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "error": "Array is empty"
+      }
+    },
+    {
+      "name": "Authenticated common history",
+      "method": "GET",
+      "path": "/api/v1.1/works/history?limit=2",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": [
+        {
+          "id": 10,
+          "datetime": "2026-12-15 11:58:56",
+          "input": {
+            "data": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "result": {
+            "count": 5,
+            "mean": 3,
+            "median": 3,
+            "mode": null,
+            "variance": 2.5,
+            "std_deviation": 1.58114
+          }
+        },
+        {
+          "id": 9,
+          "datetime": "2026-12-15 11:58:56",
+          "input": {
+            "text": "топот",
+            "language": "русский"
+          },
+          "result": {
+            "palindrome": true,
+            "length": 5,
+            "processed_text": "топот"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public counters",
+      "method": "GET",
+      "path": "/api/v1.1/counters",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "total_accounts": 4,
+        "successful_calculations": 10,
+        "failed_validations": 0
+      }
+    },
+    {
+      "name": "Public history",
+      "method": "GET",
+      "path": "/api/v1.1/history?limit=2",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": [
+        {
+          "id": 10,
+          "username": "verify_95b2535c",
+          "datetime": "2026-12-15 11:58:56",
+          "input": {
+            "data": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "result": {
+            "count": 5,
+            "mean": 3,
+            "median": 3,
+            "mode": null,
+            "variance": 2.5,
+            "std_deviation": 1.58114
+          }
+        },
+        {
+          "id": 9,
+          "username": "verify_95b2535c",
+          "datetime": "2026-12-15 11:58:56",
+          "input": {
+            "text": "топот",
+            "language": "русский"
+          },
+          "result": {
+            "palindrome": true,
+            "length": 5,
+            "processed_text": "топот"
+          }
+        }
+      ]
+    },
+    {
+      "name": "User cannot list accounts",
+      "method": "GET",
+      "path": "/api/v1.1/auth/users",
+      "expected_status": 403,
+      "status": 403,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "status": 403,
+        "error": "Request failed",
+        "path": "/api/v1.1/auth/users"
+      }
+    },
+    {
+      "name": "User cannot run admin tests",
+      "method": "GET",
+      "path": "/api/v1.1/admin/run-tests",
+      "expected_status": 403,
+      "status": 403,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "status": 403,
+        "error": "Request failed",
+        "path": "/api/v1.1/admin/run-tests"
+      }
+    },
+    {
+      "name": "User cannot read logs",
+      "method": "GET",
+      "path": "/api/v1.1/admin/stats",
+      "expected_status": 403,
+      "status": 403,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "status": 403,
+        "error": "Request failed",
+        "path": "/api/v1.1/admin/stats"
+      }
+    },
+    {
+      "name": "Administrator login",
+      "method": "POST",
+      "path": "/api/v1.1/auth/login",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "token": "[hidden]",
+        "role": "admin"
+      }
+    },
+    {
+      "name": "Admin account list",
+      "method": "GET",
+      "path": "/api/v1.1/auth/users",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": [
+        {
+          "id": 1,
+          "username": "owner1",
+          "role": "owner"
+        },
+        {
+          "id": 2,
+          "username": "admin1",
+          "role": "admin"
+        },
+        {
+          "id": 3,
+          "username": "user1",
+          "role": "user"
+        },
+        {
+          "id": 4,
+          "username": "verify_95b2535c",
+          "role": "user"
+        }
+      ]
+    },
+    {
+      "name": "Admin logs",
+      "method": "GET",
+      "path": "/api/v1.1/admin/stats",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": [
+        {
+          "id": 4,
+          "datetime": "",
+          "status": "SUCCESS",
+          "message": "Login: admin1"
+        },
+        {
+          "id": 3,
+          "datetime": "",
+          "status": "SUCCESS",
+          "message": "Login: user1"
+        },
+        {
+          "id": 2,
+          "datetime": "",
+          "status": "SUCCESS",
+          "message": "Login: verify_95b2535c"
+        },
+        {
+          "id": 1,
+          "datetime": "",
+          "status": "SUCCESS",
+          "message": "Registered: verify_95b2535c"
+        }
+      ]
+    },
+    {
+      "name": "All built-in admin tests",
+      "method": "GET",
+      "path": "/api/v1.1/admin/run-tests",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 32,
+      "response": {
+        "status": "success",
+        "total_tests": 21,
+        "passed": 21,
+        "failed": 0,
+        "test_cases": [
+          {
+            "tc_id": 1,
+            "name": "DB handle active",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 2,
+            "name": "Users table accessible",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 3,
+            "name": "Logs table accessible",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 4,
+            "name": "Log write works",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 5,
+            "name": "Hash not empty",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 6,
+            "name": "Verify accepts valid",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 7,
+            "name": "Verify rejects invalid",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 8,
+            "name": "Hash uses unique salt",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 9,
+            "name": "Token unique",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 10,
+            "name": "Token prefix TK",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 11,
+            "name": "Math: count",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 12,
+            "name": "Math: mean",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 13,
+            "name": "Math: median",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 14,
+            "name": "Math: mode",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 15,
+            "name": "Math: variance defined",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 16,
+            "name": "Math: stddev",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 17,
+            "name": "Auth: role admin/owner",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 18,
+            "name": "Auth: user non-empty",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 19,
+            "name": "Config: TTL > 0",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 20,
+            "name": "Config: MAX_HISTORY > 0",
+            "status": "PASSED"
+          },
+          {
+            "tc_id": 21,
+            "name": "Variant 17: Russian palindrome",
+            "status": "PASSED"
+          }
+        ]
+      }
+    },
+    {
+      "name": "User cannot change another password",
+      "method": "PUT",
+      "path": "/api/v1.1/auth/users/password",
+      "expected_status": 403,
+      "status": 403,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "error": "Forbidden"
+      }
+    },
+    {
+      "name": "Reject short password",
+      "method": "PUT",
+      "path": "/api/v1.1/auth/users/password",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "error": "Password too short"
+      }
+    },
+    {
+      "name": "Change own password",
+      "method": "PUT",
+      "path": "/api/v1.1/auth/users/password",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "status": "Password updated"
+      }
+    },
+    {
+      "name": "Old password rejected",
+      "method": "POST",
+      "path": "/api/v1.1/auth/login",
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "Invalid credentials"
+      }
+    },
+    {
+      "name": "New password accepted",
+      "method": "POST",
+      "path": "/api/v1.1/auth/login",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "token": "[hidden]",
+        "role": "user"
+      }
+    },
+    {
+      "name": "Logout current session",
+      "method": "POST",
+      "path": "/api/v1.1/auth/logout",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 31,
+      "response": {
+        "message": "Logged out"
+      }
+    },
+    {
+      "name": "Logged-out token rejected",
+      "method": "GET",
+      "path": "/api/v1.1/auth/profile",
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "status": 401,
+        "error": "Request failed",
+        "path": "/api/v1.1/auth/profile"
+      }
+    },
+    {
+      "name": "User cannot delete account",
+      "method": "DELETE",
+      "path": "/api/v1.1/auth/users",
+      "expected_status": 403,
+      "status": 403,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "status": 403,
+        "error": "Request failed",
+        "path": "/api/v1.1/auth/users"
+      }
+    },
+    {
+      "name": "Owner deletion protected",
+      "method": "DELETE",
+      "path": "/api/v1.1/auth/users",
+      "expected_status": 400,
+      "status": 400,
+      "passed": true,
+      "elapsed_ms": 16,
+      "response": {
+        "error": "Invalid target"
+      }
+    },
+    {
+      "name": "Missing user deletion",
+      "method": "DELETE",
+      "path": "/api/v1.1/auth/users",
+      "expected_status": 404,
+      "status": 404,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "User not found"
+      }
+    },
+    {
+      "name": "Admin deletes temporary user",
+      "method": "DELETE",
+      "path": "/api/v1.1/auth/users",
+      "expected_status": 200,
+      "status": 200,
+      "passed": true,
+      "elapsed_ms": 15,
+      "response": {
+        "status": "User deleted"
+      }
+    },
+    {
+      "name": "Deleted account cannot login",
+      "method": "POST",
+      "path": "/api/v1.1/auth/login",
+      "expected_status": 401,
+      "status": 401,
+      "passed": true,
+      "elapsed_ms": 0,
+      "response": {
+        "error": "Invalid credentials"
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "name": "Inherited log timestamps",
+      "observed": "8 log rows without datetime",
+      "meaning": "write_log of the base project does not set datetime."
+    },
+    {
+      "name": "Inherited related-record deletion",
+      "observed": "10 works remain after the temporary user was deleted",
+      "meaning": "The base schema does not declare foreign keys or cascade deletion."
+    },
+    {
+      "name": "Additional device and MSVC",
+      "observed": "Not verified",
+      "meaning": "A phone/second device and MSVC require separate checks; GCC and local HTTP were tested."
+    }
+  ]
+}
