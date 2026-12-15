@@ -12,6 +12,8 @@ endif()
 enable_testing()
 add_executable(test_individual tests/test_individual.cpp)
 add_test(NAME individual COMMAND test_individual)
+add_executable(test_regressions tests/test_regressions.cpp)
+add_test(NAME regressions COMMAND test_regressions)
 
 # ----------------------------------------------------------------------------
 # Собираем все .cpp и .hpp файлы проекта
@@ -24,6 +26,7 @@ add_executable(rest_server ${SOURCES})
 # ----------------------------------------------------------------------------
 find_package(Threads REQUIRED)
 target_link_libraries(rest_server PRIVATE Threads::Threads)
+target_link_libraries(test_regressions PRIVATE Threads::Threads)
 
 # ----------------------------------------------------------------------------
 # Платформенные зависимости
@@ -35,4 +38,5 @@ else()
     # Linux / macOS: системная SQLite
     find_package(SQLite3 REQUIRED)
     target_link_libraries(rest_server PRIVATE SQLite3::SQLite3)
+    target_link_libraries(test_regressions PRIVATE SQLite3::SQLite3)
 endif()

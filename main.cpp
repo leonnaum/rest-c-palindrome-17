@@ -30,6 +30,14 @@ int main(int argc, char* argv[]) {
 
     // ---- 2. Создаём сервер ----
     httplib::Server svr;
+    // A second instance must not share this listener or revoke its sessions.
+    svr.set_socket_options([](socket_t sock) {
+#ifdef _WIN32
+        httplib::set_socket_opt(sock, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, 1);
+#else
+        httplib::set_socket_opt(sock, SOL_SOCKET, SO_REUSEADDR, 1);
+#endif
+    });
 
     // ---- 3. Ограничение размера тела запроса ----
     svr.set_payload_max_length(1024 * 1024);
