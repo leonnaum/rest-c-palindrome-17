@@ -9,12 +9,13 @@
 <small>Пробелы и пунктуация удаляются. Цифры сохраняются. Ё и Е различаются. Авто допускает оба алфавита.</small></main>
 <script>
 let token='';
+const BASE=location.protocol.startsWith('http')?location.origin:'http://127.0.0.1:18017';
 const field=id=>document.getElementById(id);
 async function request(path,method='GET',body){
  const headers={'Content-Type':'application/json'};
  if(token)headers.Authorization='Bearer '+token;
  try {
-  const response=await fetch('http://127.0.0.1:18017'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+  const response=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
   const data=await response.json();
   field('status').textContent=method+' '+path+' — HTTP '+response.status;
   field('result').textContent=JSON.stringify(data,null,2);

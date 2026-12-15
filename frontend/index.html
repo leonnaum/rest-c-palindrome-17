@@ -311,7 +311,7 @@ Content-Type: application/json</textarea>
 </main>
 
 <script>
-const BASE = "http://localhost:8080";
+const BASE = location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:18017";
 const API  = BASE + "/api/v1.1";
 
 let token = localStorage.getItem("token") || "";
@@ -351,13 +351,7 @@ const PRESETS = {
   "works-hist": { method: "GET", url: API + "/works/history?limit=10", body: "" },
   "calc-ind": {
     method: "POST", url: API + "/works/calc-individual",
-    body: JSON.stringify({
-      marketing_spend: 10000.0,
-      attributed_revenue: 25000.0,
-      agency_fee: 1500.0,
-      production_cost: 500.0,
-      period_days: 30
-    }, null, 2)
+    body: JSON.stringify({text: "А роза упала на лапу Азора", language: "русский"}, null, 2)
   },
   "works-hist-ind": {
     method: "GET", url: API + "/works/history-individual?limit=10", body: ""

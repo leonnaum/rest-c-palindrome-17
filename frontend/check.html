@@ -1,0 +1,24 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Проверка сервера — вариант 17</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:980px;margin:32px auto;padding:0 20px;color:#16332f;background:#f4f7f6}main{background:white;padding:28px;border-radius:12px}h1{font-size:28px}button,a{font:inherit}button{padding:12px 20px;background:#17665e;color:white;border:0;border-radius:6px;cursor:pointer}button:disabled{opacity:.5}table{width:100%;border-collapse:collapse;margin:20px 0}td,th{text-align:left;padding:9px;border-bottom:1px solid #d5dfdb}.ok{color:#17665e;font-weight:bold}.bad{color:#b42b26;font-weight:bold}code{overflow-wrap:anywhere}small{color:#536772}a{color:#17665e}</style>
+<main><h1>Самостоятельная проверка сервера</h1><p>Вариант 17. Сначала запусти сервер, затем нажми кнопку. Проверка выполняет два расчёта и сохраняет их в истории учебного пользователя.</p><button id="run">Запустить 13 проверок</button> <a href="palindrome.html">Открыть свой вариант</a><p id="summary" aria-live="polite">Проверки ещё не запускались.</p><table><thead><tr><th>Проверка</th><th>Ожидалось</th><th>Получено</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table><small>HTTP 400, 401 и 403 в соответствующих строках — ожидаемые отказы. Слово «ПРОЙДЕНО» означает, что сервер ответил правильно. Токены не выводятся. Отдельные 24 модульных случая запускаются файлом TEST.cmd.</small></main>
+<script>
+const BASE=location.protocol.startsWith('http')?location.origin:'http://127.0.0.1:18017';
+const e=id=>document.getElementById(id);let count=0,passed=0;
+async function request(path,method='GET',body,token){const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;const r=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,data:await r.json()};}
+async function step(name,expected,action,accept=()=>true){let actual='—',ok=false,value;try{value=await action();actual=value.status;ok=actual===expected&&accept(value.data);}catch(err){actual='Нет соединения';}count++;if(ok)passed++;const tr=document.createElement('tr');for(const text of [name,String(expected),String(actual),ok?'ПРОЙДЕНО':'НЕ ПРОЙДЕНО']){const td=document.createElement('td');td.textContent=text;tr.appendChild(td);}tr.lastChild.className=ok?'ok':'bad';e('rows').appendChild(tr);e('summary').textContent=`Пройдено ${passed} из ${count}`;return value?.data;}
+e('run').onclick=async()=>{e('run').disabled=true;e('rows').replaceChildren();count=passed=0;let user='',admin='';const api='/api/v1.1',calc=api+'/works/calc-individual';try{
+await step('Доступность сервера',200,()=>request('/health'),x=>x.status==='ok');
+const login=await step('Вход user1',200,()=>request(api+'/auth/login','POST',{username:'user1',password:'user1'}),x=>!!x.token&&x.role==='user');user=login?.token||'';
+await step('Профиль пользователя',200,()=>request(api+'/auth/profile','GET',undefined,user),x=>x.username==='user1');
+await step('Русский палиндром',200,()=>request(calc,'POST',{text:'А роза упала на лапу Азора',language:'русский'},user),x=>x.palindrome===true&&x.length===21&&x.processed_text==='арозаупаланалапуазора');
+await step('Английский контрпример',200,()=>request(calc,'POST',{text:'Hello World',language:'английский'},user),x=>x.palindrome===false&&x.length===10&&x.processed_text==='helloworld');
+await step('История двух расчётов',200,()=>request(api+'/works/history-individual?limit=2','GET',undefined,user),x=>x.length===2&&x[0].result.processed_text==='helloworld'&&x[1].result.length===21);
+await step('Лимит 1001 символ',400,()=>request(calc,'POST',{text:'а'.repeat(1001),language:'русский'},user),x=>!!x.error);
+await step('Обязательное поле языка',400,()=>request(calc,'POST',{text:'aba'},user),x=>!!x.error);
+await step('Расчёт без входа запрещён',401,()=>request(calc,'POST',{text:'aba',language:'авто'}));
+await step('User не видит список аккаунтов',403,()=>request(api+'/auth/users','GET',undefined,user));
+const adm=await step('Вход admin1',200,()=>request(api+'/auth/login','POST',{username:'admin1',password:'admin1'}),x=>!!x.token&&x.role==='admin');admin=adm?.token||'';
+await step('Администратор видит аккаунты',200,()=>request(api+'/auth/users','GET',undefined,admin),x=>Array.isArray(x)&&x.some(a=>a.username==='user1'));
+await step('Встроенные автотесты 21/21',200,()=>request(api+'/admin/run-tests','GET',undefined,admin),x=>x.total_tests===21&&x.failed===0&&x.passed===21);
+}finally{e('summary').className=passed===13?'ok':'bad';e('summary').textContent=passed===13?'13/13 ПРОЙДЕНО. Основной сценарий работает.':`${passed}/13 пройдено. Проверь запуск сервера и повтори вход.`;e('run').disabled=false;}};
+</script></html>
