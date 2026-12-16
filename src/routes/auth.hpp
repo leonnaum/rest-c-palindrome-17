@@ -146,6 +146,39 @@ namespace Auth {
             o.int_("ttl_seconds_left", ttl);
             res.set_content(o.str(), "application/json");
         });
+          svr.Get("/api/v1.1/auth/my-sessions", [](const Request& req, Response& res) {
+            string role, name;
+            const int user_id = auth(req, role, name);
+
+            JObj out;
+            if (!user_id) {
+                res.status = 401;
+                out.str("error", "Authentication required");
+                res.set_content(out.str(), "application/json");
+                return;
+            }
+
+            const auto rows = db_all(
+                "SELECT expires_at, token = ? FROM sessions "
+                "WHERE user_id = ? AND expires_at > ? "
+                "ORDER BY expires_at DESC, rowid DESC;",
+                {req.get_header_value("Authorization").substr(7),
+                 to_string(user_id), now_iso()});
+
+            string sessions = "[";
+            for (const auto& row : rows) {
+                if (sessions.size() > 1) sessions += ',';
+
+                JObj session;
+                session.str("expires_at", row[0]);
+                session.raw("current", row[1] == "1" ? "true" : "false");
+                sessions += session.str();
+            }
+            sessions += ']';
+
+            out.raw("sessions", sessions);
+            res.set_content(out.str(), "application/json");
+        });
 
         // ─── 4. Refresh ─────────────────────────────────────────────────────
         svr.Post("/api/v1.1/auth/refresh", [](const Request& req, Response& res) {
