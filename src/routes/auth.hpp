@@ -11,6 +11,7 @@
 //   6. PUT    /api/v1.1/auth/users/password
 //   7. DELETE /api/v1.1/auth/users          (admin/owner)
 //   8. POST   /api/v1.1/auth/logout
+//   9. GET    /api/v1.1/auth/my-sessions
 // ============================================================================
 
 #include <string>
